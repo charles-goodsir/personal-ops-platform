@@ -26,7 +26,7 @@ FROM node:24-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23f
 # base image is upgraded here, so the build is not exactly the base image's.
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
  && apt-get update \
- && apt-get install -y --no-install-recommends --only-upgrade perl-base apt libapt-pkg6.0 \
+ && apt-get install -y --no-install-recommends --only-upgrade perl-base apt libapt-pkg6.0 libpam0g libpam-modules libpam-modules-bin libpam-runtime libzstd1 zlib1g \
  && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production
 WORKDIR /app
