@@ -3,3 +3,8 @@ packages:
 # GHSA-27r3-jxmh-p828 (body-parser DoS, fixed in 2.4.0). Remove once express requires >=2.4.0.
 overrides:
   body-parser: ^2.4.0
+  # GHSA-qxr8-q827-836c and GHSA-c859-jr93-m5j4 (glob and minimatch, moderate DoS on hostile
+  # patterns). node-pg-migrate 9.0.0 pins glob ~13.0.0, so these are forced up. Remove once
+  # node-pg-migrate requires glob >=14.0.6.
+  glob: ^14.0.6
+  minimatch: ^11.0.8
