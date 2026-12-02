@@ -171,20 +171,20 @@ The service takes no input and makes no call except to Telegram, so there is no 
 | G4  | T      | An entry says something wrong about the standard           | Written in my own words from memory. I check it against the standard before I rely on it                                                 | **Open:** not yet checked against the standard                                     |
 | G5  | E      | The new service widens what a compromise could reach       | Read-only filesystem, all capabilities dropped, `no-new-privileges`, 256 MB limit, no published port, no volumes. It holds the bot token | Checked in the Compose file. It holds the same bot token as the diary service (R5) |
 
-### H. Remote access over Tailscale ([ADR 16](adr/0016-remote-access-over-tailscale.md), proposed)
+### H. Remote access over Tailscale ([ADR 16](adr/0016-remote-access-over-tailscale.md), decided, not built)
 
 None of this is built yet. Every row is a hypothesis until a test shows otherwise.
 
-| ID  | STRIDE | Threat                                                                       | What would stop it                                                                                                        | Result                                          |
-| --- | ------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| H1  | S      | Someone takes over my Tailscale account                                      | Multi-factor authentication, a grant that allows only two ports to the box, SSH keys only, and the MCP token still needed | **To test:** a device outside the grant refused |
-| H2  | E      | Another device on the tailnet, such as a lost phone, reaches the box         | Grants only for my own devices, and revoking a device in the admin console                                                | **To test**                                     |
-| H3  | E      | A port I did not intend is reachable over the tailnet, around ufw and Docker | Test from a second tailnet device and from the open internet. Tailscale's own rules bypass ufw, so ufw cannot be trusted  | **To test:** the docs do not cover Docker ports |
-| H4  | T      | The root `tailscaled` daemon or a package update is malicious                | The official apt repository, installed by hand, and kept updated                                                          | **Accepted:** root daemon, one more supplier    |
-| H5  | T      | Tailscale never updates, because its repository is not an allowed origin     | Add the origin to unattended-upgrades, or update by hand and say which                                                    | **To fix**                                      |
-| H6  | D      | The box's key expires or the service is down while I am away                 | A tagged device's key expiry is off by default. Check it in the admin console. The LAN path is unaffected                 | **To check**                                    |
-| H7  | I      | Tailscale sees which devices talk, and when                                  | Accepted. I rely on its own statement that the contents are encrypted between devices                                     | **Accepted**                                    |
-| H8  | R      | The MCP path (option A, B or C in the ADR) fails or loses its Host check     | The Host allowlist names the tailnet name, and the MCP token is still required                                            | **To test** once the option is chosen           |
+| ID  | STRIDE | Threat                                                                       | What would stop it                                                                                                        | Result                                             |
+| --- | ------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| H1  | S      | Someone takes over my Tailscale account                                      | Multi-factor authentication, a grant that allows only two ports to the box, SSH keys only, and the MCP token still needed | **To test:** a device outside the grant refused    |
+| H2  | E      | Another device on the tailnet, such as a lost phone, reaches the box         | Grants only for my own devices, and revoking a device in the admin console                                                | **To test**                                        |
+| H3  | E      | A port I did not intend is reachable over the tailnet, around ufw and Docker | Test from a second tailnet device and from the open internet. Tailscale's own rules bypass ufw, so ufw cannot be trusted  | **To test:** the docs do not cover Docker ports    |
+| H4  | T      | The root `tailscaled` daemon or a package update is malicious                | The official apt repository, installed by hand, and kept updated                                                          | **Accepted:** root daemon, one more supplier       |
+| H5  | T      | Tailscale never updates, because its repository is not an allowed origin     | Add the origin to unattended-upgrades, or update by hand and say which                                                    | **To fix**                                         |
+| H6  | D      | The box's key expires or the service is down while I am away                 | A tagged device's key expiry is off by default. Check it in the admin console. The LAN path is unaffected                 | **To check**                                       |
+| H7  | I      | Tailscale sees which devices talk, and when                                  | Accepted. I rely on its own statement that the contents are encrypted between devices                                     | **Accepted**                                       |
+| H8  | R      | The MCP path (option A, `tailscale serve`) fails or loses its Host check     | The Host allowlist names the tailnet name, and the MCP token is still required                                            | **To test:** and fall back to option B if it fails |
 
 ## Threats I am not testing in this phase
 
@@ -218,4 +218,4 @@ None of this is built yet. Every row is a hypothesis until a test shows otherwis
 | 16 Oct 2026 | Me       | E8 to E12 added for the pending charges, see [ADR 13](adr/0013-pending-charges.md), and tested. No bypass found                                             |
 | 22 Oct 2026 | Me       | Section F added for the supply chain and the deploy, see [ADR 14](adr/0014-signed-images-and-a-pull-based-deploy.md), and tested. One finding fixed         |
 | 12 Nov 2026 | Me       | Section G added for the ISO 27001 daily message, see [ADR 15](adr/0015-iso-27001-daily-entry.md). G4 is open until I check the entries against the standard |
-| 2 Dec 2026  | Me       | Section H drafted for remote access over Tailscale, see [ADR 16](adr/0016-remote-access-over-tailscale.md). Proposed, nothing built, every row untested     |
+| 2 Dec 2026  | Me       | Section H drafted for remote access over Tailscale, see [ADR 16](adr/0016-remote-access-over-tailscale.md). Decided, nothing built, every row untested      |

@@ -1,6 +1,6 @@
 # 16. Reaching the box away from home, over Tailscale
 
-Status: proposed
+Status: accepted, not built
 
 ## Context
 
@@ -8,7 +8,7 @@ SSH, the MCP server and the dashboard are reachable from my home network only, b
 
 Two things made this more pressing. I want access from my parents' place, and the box's address has changed twice in a month. The MCP port is published on the box's LAN address, so each change broke it until I edited `.env`.
 
-## Decision (proposed, not yet built)
+## Decision
 
 - Join the box and my own devices to a Tailscale network. Nothing is opened on the router.
 - Only SSH (22) and the MCP port (3000) are reachable over the tailnet. The dashboard stays on `127.0.0.1` and is reached through an SSH tunnel, as now.
@@ -16,13 +16,13 @@ Two things made this more pressing. I want access from my parents' place, and th
 - SSH moves to keys only, tested from a second terminal before password login is switched off.
 - The account that owns the tailnet uses multi-factor authentication.
 - Tailscale is installed from its official apt repository by hand, not with a piped install script.
-- The MCP path is the open choice (below).
+- The MCP server is reached with `tailscale serve` in front of a port published on `127.0.0.1` only (option A below).
 
-## The MCP path: three options, none chosen yet
+## The MCP path: option A chosen
 
-- **A. `tailscale serve` in front of a localhost-only MCP port.** The MCP port is published on `127.0.0.1` only, and Tailscale serves it on the tailnet name. It removes the dependence on the LAN address, which fixes the problem that broke it twice, and it can add TLS, which closes the plain-HTTP limit in R1. The cost is more moving parts and a certificate for the machine name, whose name appears in public certificate logs. My leaning, but I have not tried it.
-- **B. A second port binding on the Tailscale address.** Simple, but the bind fails if the Tailscale interface is not up when Docker starts, which is the same failure as the changed address.
-- **C. Publish on all interfaces and rely on the firewall.** The smallest change, and it gives up the second layer that binding to one address gives.
+- **A. `tailscale serve` in front of a localhost-only MCP port.** The MCP port is published on `127.0.0.1` only, and Tailscale serves it on the tailnet name. **Chosen.** It removes the dependence on the LAN address, which fixes the problem that broke it twice, and it can add TLS, which closes the plain-HTTP limit in R1. The cost is more moving parts and a certificate for the machine name, whose name appears in public certificate logs. I have not tried it, so the first build step is a small test on the box, and I fall back to B if it does not work.
+- **B. A second port binding on the Tailscale address.** Not chosen, kept as the fallback. Simple, but the bind fails if the Tailscale interface is not up when Docker starts, which is the same failure as the changed address.
+- **C. Publish on all interfaces and rely on the firewall.** Not chosen. The smallest change, and it gives up the second layer that binding to one address gives.
 
 ## Alternatives I did not take
 
@@ -38,5 +38,6 @@ Two things made this more pressing. I want access from my parents' place, and th
 - A tagged device's key expiry is off by default, which matters while I am away. I will check it in the admin console and not assume it.
 - Tailscale updates will not arrive by themselves unless I add its repository to the allowed origins, the same trap as Mint's security updates. I will either add it or update by hand and record which.
 - Tailscale sees which of my devices talk to each other and when. I am relying on its own description that the contents are encrypted between devices.
-- The LAN path keeps working when Tailscale is down, and the other way round.
+- With option A the MCP server is no longer reachable on the LAN address at all. At home I use the tailnet name too, so the LAN path for MCP goes away, and SSH on the LAN stays. The Claude config entry changes to the tailnet name.
+- The LAN path for SSH keeps working when Tailscale is down, and the other way round.
 - `tailscaled` runs as root on the box. I accept that, and I keep it updated.
