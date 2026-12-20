@@ -1,6 +1,6 @@
 services:
   db:
-    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    image: pgvector/pgvector:1.0.0-pg17-bookworm
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set in .env}
@@ -63,7 +63,7 @@ services:
   # Nightly pg_dump to BACKUP_DIR on the host. Same image as db, so pg_dump
   # matches the server version. Runs as the host user so dumps aren't root-owned.
   backup:
-    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    image: pgvector/pgvector:1.0.0-pg17-bookworm
     restart: unless-stopped
     entrypoint: ["/backup.sh"]
     user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
